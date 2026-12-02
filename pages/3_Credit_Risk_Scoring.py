@@ -4,7 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from utils.data_loader import get_cleaned_data
 from utils.preprocessing import build_feature_row, load_artifacts
-from utils.ui import render_applicant_form, setup_page
+from utils.ui import get_plotly_template, render_applicant_form, setup_page
 
 st.set_page_config(page_title="Credit Risk Scoring | CREDITIQ", page_icon="📈", layout="wide")
 
@@ -60,7 +60,7 @@ if submitted:
         )
         fig_gauge.update_layout(
             height=360,
-            template="plotly_dark",
+            template=get_plotly_template(),
             paper_bgcolor="rgba(0,0,0,0)",
         )
         st.plotly_chart(fig_gauge, width="stretch")

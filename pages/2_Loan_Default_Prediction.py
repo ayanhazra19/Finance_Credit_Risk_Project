@@ -2,7 +2,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from utils.data_loader import get_cleaned_data
 from utils.preprocessing import build_feature_row, load_artifacts
-from utils.ui import render_applicant_form, setup_page
+from utils.ui import get_plotly_template, render_applicant_form, setup_page
 
 st.set_page_config(page_title="Loan Default Prediction | CREDITIQ", page_icon="🛡️", layout="wide")
 
@@ -18,15 +18,21 @@ except Exception as exc:
     st.error(f"Could not load model or dataset: {exc}")
     st.stop()
 
+threshold = st.slider(
+    "Decision Threshold (Default Classification Cutoff)",
+    min_value=0.10, max_value=0.90, value=0.50, step=0.05,
+    help="Lower thresholds (e.g. 0.35–0.40) catch more defaults (higher Recall) at the cost of more false alarms.",
+)
+
 submitted, user_inputs = render_applicant_form("clf", df_clean)
 
 if submitted:
     try:
         X_input = build_feature_row(user_inputs, meta)
-        pred_class = int(clf_model.predict(X_input)[0])
         proba = clf_model.predict_proba(X_input)[0]
         default_prob = float(proba[1])
         non_default_prob = float(proba[0])
+        pred_class = 1 if default_prob >= threshold else 0
 
         if default_prob < 0.35:
             risk_cat, css_class, color = "Low Risk", "result-low", "#10B981"
@@ -41,9 +47,10 @@ if submitted:
             f"""
             <div class="result-card {css_class}">
                 <h2 style="margin:0; color:{color};">{pred_label} — {risk_cat}</h2>
-                <p style="margin:0.4rem 0 0; color:#E2E8F0;">
+                <p style="margin:0.4rem 0 0;">
                     Predicted Default Probability: <strong>{default_prob * 100:.2f}%</strong> |
-                    Non-Default Probability: <strong>{non_default_prob * 100:.2f}%</strong>
+                    Non-Default Probability: <strong>{non_default_prob * 100:.2f}%</strong> |
+                    Threshold: <strong>{threshold:.2f}</strong>
                 </p>
             </div>
             """,
@@ -70,7 +77,7 @@ if submitted:
             xaxis_title="Probability (%)",
             xaxis=dict(range=[0, 100]),
             height=260,
-            template="plotly_dark",
+            template=get_plotly_template(),
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
         )

@@ -2,7 +2,7 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 from utils.data_loader import get_cleaned_data, load_raw_data
-from utils.ui import setup_page
+from utils.ui import get_plotly_template, setup_page
 
 st.set_page_config(page_title="Dataset Explorer | CREDITIQ", page_icon="🗂️", layout="wide")
 
@@ -80,7 +80,7 @@ with tab3:
         title="Missing Values in Raw Dataset (Before Imputation)",
         color="Missing (%)",
         color_continuous_scale="Reds",
-        template="plotly_dark",
+        template=get_plotly_template(),
     )
     fig_miss.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
     st.plotly_chart(fig_miss, width="stretch")
